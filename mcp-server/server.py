@@ -71,7 +71,8 @@ def _run_local_google_oauth_flow() -> str:
         def log_message(self, format: str, *args: Any) -> None:
             return
 
-    server = http.server.HTTPServer(("127.0.0.1", 0), CallbackHandler)
+    callback_port = int(os.getenv("OAUTH_CALLBACK_PORT", "8002"))
+    server = http.server.HTTPServer(("127.0.0.1", callback_port), CallbackHandler)
     port = server.server_address[1]
     redirect_uri = f"http://127.0.0.1:{port}/callback"
 

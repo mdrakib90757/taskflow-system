@@ -2,6 +2,7 @@ import base64
 import json
 import os
 import time
+from contextvars import ContextVar
 from pathlib import Path
 from typing import Any, Dict, Optional
 
@@ -12,6 +13,7 @@ load_dotenv()
 
 BACKEND_URL: str = os.getenv("BACKEND_URL", "http://localhost:8000").rstrip("/")
 SESSION_FILE: Path = Path(os.getenv("MCP_SESSION_FILE", str(Path(__file__).parent / ".session.json")))
+request_bearer_token: ContextVar[Optional[str]] = ContextVar("request_bearer_token", default=None)
 
 
 def load_session() -> Optional[Dict[str, Any]]:
@@ -57,9 +59,13 @@ def is_jwt_expired(token: str, buffer_seconds: int = 30) -> bool:
 
 async def ensure_valid_access_token() -> str:
     """
-    Return a valid access token from the local session.
-    If the access token is expired, silently refresh it via /auth/refresh.
+    Return a valid access token from the request Bearer header (stateless cloud)
+    or from the local session (stdio), refreshing if expired.
     """
+    bearer = request_bearer_token.get()
+    if bearer:
+        return bearer
+
     session = load_session()
     if not session:
         raise RuntimeError("Not authenticated. Please call login_with_email or login_with_google first.")

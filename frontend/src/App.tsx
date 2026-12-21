@@ -13,6 +13,19 @@ export default function App() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const oauthRedirect = params.get("oauth_redirect");
+    const oauthState = params.get("oauth_state") || "";
+    if (oauthRedirect && user) {
+      const { accessToken, refreshToken } = getStoredTokens();
+      if (accessToken && refreshToken) {
+        const payload = JSON.stringify({ access_token: accessToken, refresh_token: refreshToken });
+        const code = btoa(payload).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        const sep = oauthRedirect.includes("?") ? "&" : "?";
+        window.location.href = `${oauthRedirect}${sep}code=${encodeURIComponent(code)}&state=${encodeURIComponent(oauthState)}`;
+        return;
+      }
+    }
+
     const callbackUrl = params.get("mcp_callback");
     if (!callbackUrl || !user) return;
 

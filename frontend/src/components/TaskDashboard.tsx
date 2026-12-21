@@ -1,10 +1,12 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import {
+  Bot,
   Check,
   CheckCircle2,
   Circle,
   Clock,
   Copy,
+  ListTodo,
   LogOut,
   Plug,
   Plus,
@@ -12,6 +14,7 @@ import {
   Trash2,
   Unplug,
 } from "lucide-react";
+import { McpSetupPage } from "./McpSetupPage";
 import { api, getStoredTokens } from "../api/client";
 import { Task, TaskPriority, TaskStatus, User } from "../types";
 
@@ -30,6 +33,7 @@ const PRIORITY_STYLES: Record<TaskPriority, string> = {
 };
 
 export function TaskDashboard({ user, onLogout }: TaskDashboardProps) {
+  const [activeTab, setActiveTab] = useState<"tasks" | "mcp">("tasks");
   const [tasks, setTasks] = useState<Task[]>([]);
   const [filter, setFilter] = useState<TaskStatus | "all">("all");
   const [loading, setLoading] = useState(true);
@@ -181,6 +185,32 @@ export function TaskDashboard({ user, onLogout }: TaskDashboardProps) {
             </p>
           </div>
           <div className="flex items-center gap-2">
+            <div className="flex items-center bg-slate-100 p-1 rounded-lg mr-1">
+              <button
+                type="button"
+                onClick={() => setActiveTab("tasks")}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition cursor-pointer ${
+                  activeTab === "tasks"
+                    ? "bg-white text-slate-900 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <ListTodo className="w-3.5 h-3.5" />
+                Tasks
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("mcp")}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition cursor-pointer ${
+                  activeTab === "mcp"
+                    ? "bg-white text-indigo-600 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <Bot className="w-3.5 h-3.5" />
+                AI Agents & MCP
+              </button>
+            </div>
             <button
               type="button"
               onClick={fetchTasks}
@@ -202,6 +232,10 @@ export function TaskDashboard({ user, onLogout }: TaskDashboardProps) {
       </header>
 
       <main className="max-w-4xl mx-auto px-4 py-8 space-y-6">
+        {activeTab === "mcp" ? (
+          <McpSetupPage />
+        ) : (
+          <>
         <section className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -409,6 +443,8 @@ export function TaskDashboard({ user, onLogout }: TaskDashboardProps) {
             })
           )}
         </div>
+          </>
+        )}
       </main>
     </div>
   );

@@ -1,6 +1,6 @@
 {
-  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwiZW1haWwiOiJtZHJha2lic29yZGFyMTMwQGdtYWlsLmNvbSIsInR5cGUiOiJhY2Nlc3MiLCJpYXQiOjE3OTc3NzAwMzksImV4cCI6MTc5Nzc3MDkzOX0.hbNbbcfj10cy4rPQhgpGEoLnCQxlCj1Hydemtm_nd9c",
-  "refresh_token": "u7jOWEdzaCJ7MiPzIt4YgOGuYyqON03gjPkEaRMP79gLYDxkjLY_xyvwMpcFB4vj",
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwiZW1haWwiOiJtZHJha2lic29yZGFyMTMwQGdtYWlsLmNvbSIsInR5cGUiOiJhY2Nlc3MiLCJpYXQiOjE3OTc4MzA4ODMsImV4cCI6MTc5NzgzMTc4M30.zrFwQRR0uFIGVPkGrBhwP-9toolhogjh8wbEhBDzBCk",
+  "refresh_token": "egWhajMkb_r57yIXQom8bOIAUOT4T0WWdPqeTmz7TJ9d4L2wG1VG4my9yNJ9HN3g",
   "token_type": "bearer",
   "user": {
     "id": 2,
