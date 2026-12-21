@@ -18,7 +18,7 @@ import { McpSetupPage } from "./McpSetupPage";
 import { api, getStoredTokens } from "../api/client";
 import { Task, TaskPriority, TaskStatus, User } from "../types";
 
-const MCP_BASE_URL = "http://127.0.0.1:8001";
+const MCP_BASE_URL = (import.meta.env.VITE_MCP_BASE_URL || "https://mcp-server-eta-three.vercel.app").replace(/\/$/, "");
 const MCP_ENDPOINT_URL = `${MCP_BASE_URL}/mcp`;
 
 interface TaskDashboardProps {
