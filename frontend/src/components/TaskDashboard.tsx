@@ -34,6 +34,13 @@ const PRIORITY_STYLES: Record<TaskPriority, string> = {
 
 export function TaskDashboard({ user, onLogout }: TaskDashboardProps) {
   const [activeTab, setActiveTab] = useState<"tasks" | "mcp">("tasks");
+  const [showMcpModal, setShowMcpModal] = useState<boolean>(() => !localStorage.getItem("tf_mcp_prompt_seen"));
+
+  const dismissMcpModal = (goToMcpTab = false) => {
+    localStorage.setItem("tf_mcp_prompt_seen", "1");
+    setShowMcpModal(false);
+    if (goToMcpTab) setActiveTab("mcp");
+  };
   const [tasks, setTasks] = useState<Task[]>([]);
   const [filter, setFilter] = useState<TaskStatus | "all">("all");
   const [loading, setLoading] = useState(true);
@@ -232,6 +239,45 @@ export function TaskDashboard({ user, onLogout }: TaskDashboardProps) {
       </header>
 
       <main className="max-w-4xl mx-auto px-4 py-8 space-y-6">
+        {showMcpModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+            <div className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-xl space-y-4">
+              <div className="flex items-center gap-2 text-indigo-600">
+                <Bot className="w-5 h-5" />
+                <h2 className="text-base font-bold text-slate-900">Connect Your AI Agent (MCP)</h2>
+              </div>
+              <p className="text-sm text-slate-600">
+                Choose how you want your AI agents (OpenCode, Cursor, Antigravity) to authenticate with TaskFlow:
+              </p>
+              <div className="space-y-2.5 text-xs">
+                <div className="p-3 rounded-lg border border-slate-200 bg-slate-50">
+                  <p className="font-semibold text-slate-800">Option 1: Auto OAuth 2.1 (Access + Refresh Token)</p>
+                  <p className="text-slate-600 mt-0.5">AI client opens login automatically and refreshes tokens every 15 mins.</p>
+                </div>
+                <div className="p-3 rounded-lg border border-indigo-200 bg-indigo-50/60">
+                  <p className="font-semibold text-indigo-900">Option 2: Manual Long-Lived Token (tf_...)</p>
+                  <p className="text-indigo-800 mt-0.5">Generate a permanent token that never expires until revoked.</p>
+                </div>
+              </div>
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => dismissMcpModal(false)}
+                  className="px-3.5 py-2 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+                >
+                  Later
+                </button>
+                <button
+                  type="button"
+                  onClick={() => dismissMcpModal(true)}
+                  className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 cursor-pointer"
+                >
+                  Setup MCP / Generate Token
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
         {activeTab === "mcp" ? (
           <McpSetupPage />
         ) : (

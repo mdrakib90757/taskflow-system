@@ -4,9 +4,17 @@
     "servers": {
       "task-manager": {
         "type": "remote",
-        "url": "http://127.0.0.1:8001/mcp",
-        "protocol": "legacy"
+        "url": "https://mcp-server-eta-three.vercel.app/mcp",
+        "protocol": "legacy",
+        "oauth": false,
+        "timeout": {
+          "startup": 45000
+        },
+        "headers": {
+          "Authorization": "Bearer {file:~/.config/opencode/taskflow-mcp-token}"
+        }
       }
     }
   }
 }
+

@@ -150,4 +150,18 @@ export const api = {
     apiFetch<void>(`/tasks/${taskId}`, {
       method: "DELETE",
     }),
+
+  listTokens: () =>
+    apiFetch<{ id: number; name: string; token_prefix: string; created_at: string }[]>("/tokens"),
+
+  createToken: (name: string) =>
+    apiFetch<{ id: number; name: string; token_prefix: string; created_at: string; token: string }>("/tokens", {
+      method: "POST",
+      body: JSON.stringify({ name }),
+    }),
+
+  revokeToken: (tokenId: number) =>
+    apiFetch<void>(`/tokens/${tokenId}`, {
+      method: "DELETE",
+    }),
 };

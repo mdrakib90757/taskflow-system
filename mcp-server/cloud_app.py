@@ -10,6 +10,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, RedirectResponse
 from starlette.routing import Route
 
+from mcp.server.transport_security import TransportSecuritySettings
 from server import BACKEND_URL, FRONTEND_URL, mcp
 from session_manager import request_bearer_token
 
@@ -158,7 +159,24 @@ class BearerAuthMiddleware:
         await self.app(scope, receive, send)
 
 
-app = mcp.streamable_http_app()
+app = mcp.streamable_http_app(
+    transport_security=TransportSecuritySettings(
+        enable_dns_rebinding_protection=True,
+        allowed_hosts=[
+            "mcp-server-eta-three.vercel.app",
+            "127.0.0.1:*",
+            "localhost:*",
+            "[::1]:*",
+        ],
+        allowed_origins=[
+            "https://mcp-server-eta-three.vercel.app",
+            "https://frontend-lake-xi-90.vercel.app",
+            "http://127.0.0.1:*",
+            "http://localhost:*",
+            "http://[::1]:*",
+        ],
+    )
+)
 app.router.routes.insert(0, Route("/.well-known/oauth-protected-resource", oauth_protected_resource, methods=["GET"]))
 app.router.routes.insert(0, Route("/.well-known/oauth-authorization-server", oauth_authorization_server, methods=["GET"]))
 app.router.routes.insert(0, Route("/register", register_client, methods=["POST"]))

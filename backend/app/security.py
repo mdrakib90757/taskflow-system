@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import get_db
-from app.models import RefreshToken, User
+from app.models import ApiToken, RefreshToken, User
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -86,7 +86,23 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    payload = decode_access_token(credentials.credentials)
+    raw_token = credentials.credentials
+    if raw_token.startswith("tf_"):
+        token_hash = hash_token(raw_token)
+        api_token = (
+            db.query(ApiToken)
+            .filter(ApiToken.token_hash == token_hash, ApiToken.revoked.is_(False))
+            .first()
+        )
+        if api_token is None or not api_token.user.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid or revoked API token",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        return api_token.user
+
+    payload = decode_access_token(raw_token)
     user_id = int(payload["sub"])
     user = db.query(User).filter(User.id == user_id, User.is_active.is_(True)).first()
     if user is None:

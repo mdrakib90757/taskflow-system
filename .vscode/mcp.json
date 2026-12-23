@@ -1,0 +1,17 @@
+{
+	"servers": {
+		"mytask2do": {
+			"type": "http",
+			"url": "https://mcp.mytask2do.com/mcp"
+		},
+		"task-manager": {
+			"type": "http",
+			"url": "https://mcp-server-eta-three.vercel.app/mcp"
+		},
+		"my-mcp-server-e0214a5d": {
+			"url": "https://app.mytask2do.com/",
+			"type": "http"
+		}
+	},
+	"inputs": []
+}
