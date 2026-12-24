@@ -36,3 +36,16 @@ export interface TaskCreateInput {
   priority: TaskPriority;
   due_date?: string;
 }
+
+
+export type IntegrationProvider = "trello" | "asana" | "jira" | "monday" | "clickup";
+
+export interface TaskIntegration {
+  id: number;
+  provider: IntegrationProvider;
+  has_api_key: boolean;
+  has_access_token: boolean;
+  workspace_id: string | null;
+  board_id: string | null;
+  is_active: boolean;
+}

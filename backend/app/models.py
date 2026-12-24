@@ -29,6 +29,9 @@ class User(Base):
     api_tokens: Mapped[List["ApiToken"]] = relationship(
         "ApiToken", back_populates="user", cascade="all, delete-orphan"
     )
+    integrations: Mapped[List["TaskIntegration"]] = relationship(
+        "TaskIntegration", back_populates="user", cascade="all, delete-orphan"
+    )
 
 
 class RefreshToken(Base):
@@ -74,3 +77,22 @@ class ApiToken(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
 
     user: Mapped["User"] = relationship("User", back_populates="api_tokens")
+
+
+class TaskIntegration(Base):
+    __tablename__ = "task_integrations"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    provider: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
+    api_key: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+    access_token: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    workspace_id: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    board_id: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False
+    )
+
+    user: Mapped["User"] = relationship("User", back_populates="integrations")

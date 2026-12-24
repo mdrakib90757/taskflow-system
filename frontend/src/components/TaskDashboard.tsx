@@ -14,6 +14,7 @@ import {
   Trash2,
   Unplug,
 } from "lucide-react";
+import { IntegrationsPanel } from "./IntegrationsPanel";
 import { McpSetupPage } from "./McpSetupPage";
 import { api, getStoredTokens } from "../api/client";
 import { Task, TaskPriority, TaskStatus, User } from "../types";
@@ -33,7 +34,7 @@ const PRIORITY_STYLES: Record<TaskPriority, string> = {
 };
 
 export function TaskDashboard({ user, onLogout }: TaskDashboardProps) {
-  const [activeTab, setActiveTab] = useState<"tasks" | "mcp">("tasks");
+  const [activeTab, setActiveTab] = useState<"tasks" | "mcp" | "integrations">("tasks");
   const [showMcpModal, setShowMcpModal] = useState<boolean>(() => !localStorage.getItem("tf_mcp_prompt_seen"));
 
   const dismissMcpModal = (goToMcpTab = false) => {
@@ -217,6 +218,18 @@ export function TaskDashboard({ user, onLogout }: TaskDashboardProps) {
                 <Bot className="w-3.5 h-3.5" />
                 AI Agents & MCP
               </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("integrations")}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition cursor-pointer ${
+                  activeTab === "integrations"
+                    ? "bg-white text-indigo-600 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <Plug className="w-3.5 h-3.5" />
+                Integrations
+              </button>
             </div>
             <button
               type="button"
@@ -280,6 +293,8 @@ export function TaskDashboard({ user, onLogout }: TaskDashboardProps) {
         )}
         {activeTab === "mcp" ? (
           <McpSetupPage />
+        ) : activeTab === "integrations" ? (
+          <IntegrationsPanel />
         ) : (
           <>
         <section className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
