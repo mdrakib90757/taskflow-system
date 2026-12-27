@@ -245,26 +245,51 @@ async def sync_task_to_provider(
                 json={"data": {"name": title, "notes": description, "projects": [project_gid]}},
             )
         elif provider == "jira":
-            if not (integration.workspace_id and integration.api_key and integration.access_token and integration.board_id):
-                raise HTTPException(
-                    status_code=400,
-                    detail="Jira requires Domain (workspace_id), Email (api_key), API Token, and Project Key (board_id)",
+            if integration.api_key and integration.workspace_id and integration.board_id:
+                auth_str = base64.b64encode(f"{integration.api_key}:{integration.access_token}".encode()).decode()
+                domain = integration.workspace_id.rstrip("/")
+                if not domain.startswith("http"):
+                    domain = f"https://{domain}"
+                resp = await client.post(
+                    f"{domain}/rest/api/3/issue",
+                    headers={"Authorization": f"Basic {auth_str}", "Content-Type": "application/json"},
+                    json={
+                        "fields": {
+                            "project": {"key": integration.board_id},
+                            "summary": title,
+                            "issuetype": {"name": "Task"},
+                        }
+                    },
                 )
-            auth_str = base64.b64encode(f"{integration.api_key}:{integration.access_token}".encode()).decode()
-            domain = integration.workspace_id.rstrip("/")
-            if not domain.startswith("http"):
-                domain = f"https://{domain}"
-            resp = await client.post(
-                f"{domain}/rest/api/3/issue",
-                headers={"Authorization": f"Basic {auth_str}", "Content-Type": "application/json"},
-                json={
-                    "fields": {
-                        "project": {"key": integration.board_id},
-                        "summary": title,
-                        "issuetype": {"name": "Task"},
-                    }
-                },
-            )
+            else:
+                if not integration.access_token:
+                    raise HTTPException(status_code=400, detail="Jira is not connected")
+                headers = {"Authorization": f"Bearer {integration.access_token}", "Content-Type": "application/json"}
+                res_resp = await client.get("https://api.atlassian.com/oauth/token/accessible-resources", headers=headers)
+                if res_resp.status_code >= 400 or not res_resp.json():
+                    raise HTTPException(status_code=400, detail="No Jira site found for this account")
+                cloud_id = res_resp.json()[0]["id"]
+                project_key = integration.board_id
+                if not project_key:
+                    proj_resp = await client.get(
+                        f"https://api.atlassian.com/ex/jira/{cloud_id}/rest/api/3/project",
+                        headers=headers,
+                    )
+                    if proj_resp.status_code < 400 and proj_resp.json():
+                        project_key = proj_resp.json()[0]["key"]
+                if not project_key:
+                    raise HTTPException(status_code=400, detail="No Jira project found. Please create a project in Jira.")
+                resp = await client.post(
+                    f"https://api.atlassian.com/ex/jira/{cloud_id}/rest/api/3/issue",
+                    headers=headers,
+                    json={
+                        "fields": {
+                            "project": {"key": project_key},
+                            "summary": title,
+                            "issuetype": {"name": "Task"},
+                        }
+                    },
+                )
         elif provider == "monday":
             if not (integration.access_token and integration.board_id):
                 raise HTTPException(status_code=400, detail="Monday.com requires API Token and Board ID")
